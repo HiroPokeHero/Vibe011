@@ -1,0 +1,1950 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BaseMatch Pro - 野球対戦管理システム</title>
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --bg-slate-50: #f8fafc;
+            --bg-slate-100: #f1f5f9;
+            --bg-slate-200: #e2e8f0;
+            --bg-slate-300: #cbd5e1;
+            --bg-slate-400: #94a3b8;
+            --bg-slate-500: #64748b;
+            --bg-slate-600: #475569;
+            --bg-slate-700: #334155;
+            --bg-slate-800: #1e293b;
+            --bg-slate-900: #0f172a;
+            --emerald-50: #ecfdf5;
+            --emerald-100: #d1fae5;
+            --emerald-500: #10b981;
+            --emerald-600: #059669;
+            --emerald-700: #047857;
+            --amber-50: #fffbeb;
+            --amber-100: #fef3c7;
+            --amber-500: #f59e0b;
+            --amber-700: #b45309;
+            --blue-50: #eff6ff;
+            --blue-500: #3b82f6;
+            --red-50: #fef2f2;
+            --red-400: #f87171;
+            --red-500: #ef4444;
+            --white: #ffffff;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-slate-50);
+            color: var(--bg-slate-900);
+            line-height: 1.5;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        @media (min-width: 768px) {
+            .app-container {
+                flex-direction: row;
+            }
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 100%;
+            background-color: var(--bg-slate-900);
+            color: var(--white);
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            box-shadow: var(--shadow-2xl);
+        }
+
+        @media (min-width: 768px) {
+            .sidebar {
+                width: 18rem;
+                height: 100vh;
+            }
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1.5rem 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .logo-container {
+            background-color: var(--emerald-500);
+            padding: 0.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
+        }
+
+        .sidebar-title h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .sidebar-title .pro {
+            color: var(--emerald-400);
+        }
+
+        .sidebar-subtitle {
+            font-size: 10px;
+            color: var(--bg-slate-400);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .nav-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            border: none;
+            background: transparent;
+            color: var(--bg-slate-400);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+        }
+
+        .nav-btn:hover {
+            background-color: var(--bg-slate-800);
+            color: var(--white);
+        }
+
+        .nav-btn.active {
+            background-color: var(--emerald-600);
+            color: var(--white);
+            box-shadow: 0 10px 15px -3px rgba(5, 150, 105, 0.5);
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 2rem;
+            border-top: 1px solid var(--bg-slate-800);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        /* Icons */
+        .icon {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+
+        .icon-lg {
+            width: 1.5rem;
+            height: 1.5rem;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .btn-primary {
+            background-color: var(--emerald-600);
+            color: var(--white);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--emerald-700);
+        }
+
+        .btn-secondary {
+            background-color: var(--white);
+            border: 1px solid var(--bg-slate-200);
+            color: var(--bg-slate-700);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--bg-slate-50);
+        }
+
+        .btn-dark {
+            background-color: var(--bg-slate-900);
+            color: var(--white);
+        }
+
+        .btn-dark:hover {
+            background-color: var(--bg-slate-800);
+        }
+
+        .btn-danger {
+            background-color: var(--red-50);
+            color: var(--red-500);
+            border: 1px solid var(--red-400);
+        }
+
+        .btn-danger:hover {
+            background-color: var(--red-500);
+            color: var(--white);
+        }
+
+        .btn-ghost-danger {
+            background-color: transparent;
+            color: var(--bg-slate-300);
+            padding: 0.25rem;
+        }
+
+        .btn-ghost-danger:hover {
+            color: var(--red-500);
+        }
+
+        /* Cards */
+        .card {
+            background-color: var(--white);
+            border-radius: 2rem;
+            border: 1px solid var(--bg-slate-200);
+            padding: 2rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-xl);
+        }
+
+        /* Modals */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 1rem;
+        }
+
+        .modal.hidden {
+            display: none;
+        }
+
+        .modal-content {
+            background-color: var(--white);
+            border-radius: 2rem;
+            padding: 2rem;
+            width: 100%;
+            max-width: 28rem;
+            box-shadow: var(--shadow-2xl);
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .icon-circle {
+            background-color: var(--bg-slate-100);
+            padding: 1rem;
+            border-radius: 9999px;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        .modal-content input[type="password"],
+        .modal-content input[type="number"],
+        .modal-content input[type="text"] {
+            width: 100%;
+            background-color: var(--bg-slate-100);
+            border: 2px solid transparent;
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            outline: none;
+        }
+
+        .modal-content input:focus {
+            border-color: var(--emerald-500);
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .modal-footer .btn {
+            flex: 1;
+        }
+
+        /* Utilities */
+        .hidden { display: none; }
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-4 { gap: 1rem; }
+        .mt-4 { margin-top: 1rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .w-full { width: 100%; }
+
+        /* View Specific Styles */
+        .view-header {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .view-header {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+        }
+
+        .view-title h2 {
+            font-size: 1.875rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+        }
+
+        .view-title p {
+            color: var(--bg-slate-500);
+        }
+
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .grid-cols-1 { grid-template-columns: 1fr; }
+        @media (min-width: 768px) {
+            .grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
+            .grid-cols-3 { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        /* Match Table */
+        .match-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        .match-table th, .match-table td {
+            border: 1px solid var(--bg-slate-200);
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .match-table th {
+            background: var(--bg-slate-100);
+            font-size: 11px;
+            font-weight: 900;
+            color: var(--bg-slate-500);
+            text-transform: uppercase;
+        }
+
+        .match-cell {
+            min-width: 15rem;
+            vertical-align: top;
+        }
+
+        .match-cell.finished {
+            background: var(--emerald-50);
+        }
+
+        .empty-cell {
+            color: var(--bg-slate-300);
+            font-size: 12px;
+            font-style: italic;
+            background: var(--bg-slate-50);
+        }
+
+        .match-cell-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .match-type {
+            font-size: 10px;
+            font-weight: 900;
+        }
+
+        .match-teams-mini {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        .match-teams-mini .vs {
+            font-size: 10px;
+            color: var(--bg-slate-400);
+            font-weight: 400;
+        }
+
+        .match-score-mini {
+            font-size: 1.25rem;
+            font-weight: 900;
+            font-style: italic;
+            color: var(--emerald-600);
+            margin-top: 0.25rem;
+        }
+
+        /* Bracket */
+        .bracket-container {
+            display: flex;
+            flex-direction: row;
+            gap: 0;
+            padding: 3rem;
+            background: var(--bg-slate-50);
+            min-width: max-content;
+            min-height: 500px;
+        }
+
+        .bracket-level {
+            display: flex;
+            flex-direction: column;
+            width: 18rem;
+        }
+
+        .bracket-round-label {
+            text-align: center;
+            font-size: 11px;
+            font-weight: 900;
+            color: var(--bg-slate-400);
+            text-transform: uppercase;
+            margin-bottom: 2rem;
+            height: 20px;
+        }
+
+        .bracket-nodes-container {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .bracket-match-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .bracket-node {
+            width: 12rem;
+            padding: 0.75rem;
+            background: white;
+            border: 2px solid var(--bg-slate-200);
+            border-radius: 0.5rem;
+            text-align: center;
+            font-weight: 800;
+            z-index: 2;
+            position: relative;
+            margin-left: 2rem;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.2s ease;
+        }
+
+        .bracket-node.winner {
+            border-color: var(--emerald-500);
+            background-color: var(--emerald-50);
+            color: var(--emerald-900);
+        }
+
+        .bracket-node.undecided {
+            border-style: dashed;
+            color: var(--bg-slate-400);
+        }
+
+        /* Right connector line */
+        .bracket-node::after {
+            content: "";
+            position: absolute;
+            right: -2rem;
+            top: 50%;
+            width: 2rem;
+            height: 2px;
+            background: var(--bg-slate-300);
+        }
+
+        .bracket-match-wrapper.final .bracket-node::after {
+            display: none;
+        }
+
+        /* Left connector line (except first round) */
+        .bracket-level:not(.first-round) .bracket-node::before {
+            content: "";
+            position: absolute;
+            left: -2rem;
+            top: 50%;
+            width: 2rem;
+            height: 2px;
+            background: var(--bg-slate-300);
+        }
+
+        /* Vertical connector line on the right side */
+        .bracket-match-wrapper:nth-child(odd):not(.final)::before {
+            content: "";
+            position: absolute;
+            right: 0;
+            top: 50%;
+            height: 100%;
+            width: 2px;
+            background: var(--bg-slate-300);
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+    <div id="app" class="app-container">
+        <!-- Sidebar will be rendered here -->
+        <nav id="sidebar" class="sidebar"></nav>
+        
+        <!-- Main Content will be rendered here -->
+        <main id="main-content" class="main-content"></main>
+    </div>
+
+    <!-- Modals -->
+    <div id="login-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="icon-circle">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3y-3.5 3.5"></path></svg>
+                </div>
+                <h3>事務局ログイン</h3>
+                <p>管理者パスワードを入力してください。</p>
+            </div>
+            <form id="login-form">
+                <input type="password" id="login-password" placeholder="パスワード" required>
+                <div class="modal-footer">
+                    <button type="button" id="close-login" class="btn btn-secondary">戻る</button>
+                    <button type="submit" class="btn btn-primary">確認</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="import-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 50rem">
+            <div class="modal-header">
+                <h3>チーム情報インポート</h3>
+                <p>エクセルファイルを選択してチームを一括登録します。</p>
+            </div>
+            <div style="margin-bottom: 1.5rem">
+                <input type="file" id="import-file-input" accept=".xlsx, .xls, .csv" style="text-align: left; padding: 0.5rem">
+            </div>
+            
+            <div id="import-preview-area" class="hidden">
+                <div style="max-height: 300px; overflow: auto; border: 1px solid var(--bg-slate-200); border-radius: 0.5rem; margin-bottom: 1rem">
+                    <table id="import-preview-table" style="width: 100%; font-size: 12px; border-collapse: collapse">
+                        <!-- Preview will be rendered here -->
+                    </table>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" style="margin-bottom: 1.5rem">
+                    <div>
+                        <label style="font-size: 12px; font-weight: 900; color: var(--bg-slate-400)">開始行</label>
+                        <input type="number" id="import-start-row" value="1" min="1" style="text-align: left; padding: 0.5rem; margin-top: 0.25rem">
+                    </div>
+                    <div>
+                        <label style="font-size: 12px; font-weight: 900; color: var(--bg-slate-400)">既存チームの扱い</label>
+                        <select id="import-conflict-strategy" style="width: 100%; padding: 0.75rem; border-radius: 1rem; background: var(--bg-slate-100); border: none; margin-top: 0.25rem">
+                            <option value="skip">スキップ</option>
+                            <option value="overwrite">上書き</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" id="close-import" class="btn btn-secondary">キャンセル</button>
+                <button type="button" id="execute-import" class="btn btn-primary hidden">インポート実行</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="score-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>試合結果入力</h3>
+                <p id="score-modal-match-info" style="font-size: 12px; color: var(--bg-slate-500)"></p>
+            </div>
+            <div class="flex items-center justify-center gap-6 mb-8 mt-4">
+                <div class="flex flex-col items-center gap-2">
+                    <label id="score-modal-teamA" style="font-weight: 800; font-size: 14px"></label>
+                    <input type="number" id="score-modal-inputA" value="0" style="width: 6rem; font-size: 2.5rem; height: 5rem">
+                </div>
+                <div style="font-size: 2rem; font-weight: 900; margin-top: 2rem; color: var(--bg-slate-300)">-</div>
+                <div class="flex flex-col items-center gap-2">
+                    <label id="score-modal-teamB" style="font-weight: 800; font-size: 14px"></label>
+                    <input type="number" id="score-modal-inputB" value="0" style="width: 6rem; font-size: 2.5rem; height: 5rem">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="close-score" class="btn btn-secondary">キャンセル</button>
+                <button type="button" id="save-score-btn" class="btn btn-primary">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initial Data
+        const INITIAL_TEAMS = [
+            { id: 't1', name: 'タイガース', representative: '藤川', isActive: true, isAvailableThisWeek: true, allowDoubleheader: false },
+            { id: 't2', name: 'ベイスターズ', representative: '相川', isActive: true, isAvailableThisWeek: true, allowDoubleheader: false },
+            { id: 't3', name: 'ジャイアンツ', representative: '阿部', isActive: true, isAvailableThisWeek: true, allowDoubleheader: false },
+            { id: 't4', name: 'ドラゴンズ', representative: '井上', isActive: true, isAvailableThisWeek: true, allowDoubleheader: false },
+            { id: 't5', name: 'ホークス', representative: '小久保', isActive: true, isAvailableThisWeek: true, allowDoubleheader: false },
+            { id: 't6', name: 'ファイターズ', representative: '新庄', isActive: true, isAvailableThisWeek: true, allowDoubleheader: false },
+            { id: 't7', name: 'バファローズ', representative: '岸田', isActive: true, isAvailableThisWeek: true, allowDoubleheader: false },
+            { id: 't8', name: 'イーグルス', representative: '三木', isActive: true, isAvailableThisWeek: true, allowDoubleheader: false },
+        ];
+
+        const INITIAL_GROUND_MASTERS = [
+            { id: 'gm1', name: '東京ドーム', location: '東京都' },
+            { id: 'gm2', name: '甲子園', location: '兵庫県' },
+            { id: 'gm3', name: 'ナゴヤドーム', location: '愛知県' },
+            { id: 'gm4', name: '大阪ドーム', location: '大阪府' },
+        ];
+
+        const INITIAL_BOOKINGS = [
+            { id: 'b1', groundMasterId: 'gm1', date: '2024-06-02', slot: 1, isMatchAssigned: false },
+            { id: 'b2', groundMasterId: 'gm2', date: '2024-06-02', slot: 3, isMatchAssigned: false },
+        ];
+
+        const SLOT_LABELS = {
+            1: '第1枠 (09:00-11:00)',
+            2: '第2枠 (11:00-13:00)',
+            3: '第3枠 (13:00-15:00)',
+            4: '第4枠 (15:00-17:00)',
+        };
+
+        // Icons (SVG strings)
+        const ICONS = {
+            dashboard: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>',
+            mapPin: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>',
+            trophy: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>',
+            users: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>',
+            login: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>',
+            logout: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>',
+            shieldCheck: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>',
+            shieldAlert: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>',
+            fastForward: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 19 22 12 13 5 13 19"></polygon><polygon points="2 19 11 12 2 5 2 19"></polygon></svg>',
+            sparkles: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path><path d="M5 3v4"></path><path d="M3 5h4"></path><path d="M21 17v4"></path><path d="M19 19h4"></path></svg>',
+            plus: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
+            trash: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>',
+            edit: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>',
+            check: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+            calendar: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>',
+            clock: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>',
+            save: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>',
+        };
+
+        // Application State
+        let state = {
+            currentView: 'MAIN',
+            isAdmin: false,
+            currentAppDate: new Date().toISOString().split('T')[0],
+            teams: [],
+            groundMasters: [],
+            bookings: [],
+            tournaments: [],
+            matches: [],
+            editingScores: {},
+            isCreatingTournament: false,
+            selectedTeamsForTournament: [],
+            newTournamentName: '',
+            activeBookingGroundId: null
+        };
+
+        // Data Persistence (Mocking file save since we are in a browser environment)
+        async function loadInitialData() {
+            try {
+                // Try fetching remote json files
+                const [teamsRes, groundsRes, tournamentsRes] = await Promise.all([
+                    fetch('/teams.json').then(r => r.json()).catch(() => INITIAL_TEAMS),
+                    fetch('/grounds.json').then(r => r.json()).catch(() => ({ masters: INITIAL_GROUND_MASTERS, bookings: INITIAL_BOOKINGS })),
+                    fetch('/tournaments.json').then(r => r.json()).catch(() => [])
+                ]);
+
+                state.teams = JSON.parse(localStorage.getItem('teams')) || teamsRes;
+                const grounds = JSON.parse(localStorage.getItem('grounds')) || groundsRes;
+                state.groundMasters = grounds.masters;
+                state.bookings = grounds.bookings;
+                state.tournaments = JSON.parse(localStorage.getItem('tournaments')) || tournamentsRes;
+                state.matches = JSON.parse(localStorage.getItem('matches')) || [];
+
+                renderApp();
+            } catch (e) {
+                console.error("Failed to load data, using initial constants", e);
+                // Fallback to initial constants if fetch completely fails
+                state.teams = JSON.parse(localStorage.getItem('teams')) || INITIAL_TEAMS;
+                const savedGrounds = JSON.parse(localStorage.getItem('grounds'));
+                state.groundMasters = savedGrounds ? savedGrounds.masters : INITIAL_GROUND_MASTERS;
+                state.bookings = savedGrounds ? savedGrounds.bookings : INITIAL_BOOKINGS;
+                state.tournaments = JSON.parse(localStorage.getItem('tournaments')) || [];
+                state.matches = JSON.parse(localStorage.getItem('matches')) || [];
+                renderApp();
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('teams', JSON.stringify(state.teams));
+            localStorage.setItem('grounds', JSON.stringify({
+                masters: state.groundMasters,
+                bookings: state.bookings
+            }));
+            localStorage.setItem('tournaments', JSON.stringify(state.tournaments));
+            localStorage.setItem('matches', JSON.stringify(state.matches));
+        }
+
+        // DOM Elements
+        const sidebarEl = document.getElementById('sidebar');
+        const mainContentEl = document.getElementById('main-content');
+        const loginModalEl = document.getElementById('login-modal');
+        const loginFormEl = document.getElementById('login-form');
+        const loginPasswordEl = document.getElementById('login-password');
+        const closeLoginBtn = document.getElementById('close-login');
+
+        const importModalEl = document.getElementById('import-modal');
+        const importFileInput = document.getElementById('import-file-input');
+        const importPreviewArea = document.getElementById('import-preview-area');
+        const importPreviewTable = document.getElementById('import-preview-table');
+        const importStartRowInput = document.getElementById('import-start-row');
+        const importConflictStrategy = document.getElementById('import-conflict-strategy');
+        const executeImportBtn = document.getElementById('execute-import');
+        const closeImportBtn = document.getElementById('close-import');
+
+        const scoreModalEl = document.getElementById('score-modal');
+        const scoreModalMatchInfo = document.getElementById('score-modal-match-info');
+        const scoreModalTeamA = document.getElementById('score-modal-teamA');
+        const scoreModalTeamB = document.getElementById('score-modal-teamB');
+        const scoreModalInputA = document.getElementById('score-modal-inputA');
+        const scoreModalInputB = document.getElementById('score-modal-inputB');
+        const closeScoreBtn = document.getElementById('close-score');
+        const saveScoreBtn = document.getElementById('save-score-btn');
+
+        let currentImportData = null;
+        let currentScoreMatchId = null;
+
+        // Initialization
+        function init() {
+            loadInitialData();
+            setupEventListeners();
+        }
+
+        // Event Listeners
+        function setupEventListeners() {
+            loginFormEl.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (loginPasswordEl.value === 'test') {
+                    state.isAdmin = true;
+                    loginModalEl.classList.add('hidden');
+                    loginPasswordEl.value = '';
+                    renderApp();
+                } else {
+                    alert('パスワードが違います');
+                }
+            });
+
+            closeLoginBtn.addEventListener('click', () => {
+                loginModalEl.classList.add('hidden');
+            });
+
+            // Import Event Listeners
+            importFileInput.addEventListener('change', handleFileSelect);
+            closeImportBtn.addEventListener('click', () => {
+                importModalEl.classList.add('hidden');
+                resetImport();
+            });
+
+            closeScoreBtn.addEventListener('click', () => {
+                scoreModalEl.classList.add('hidden');
+            });
+
+            saveScoreBtn.addEventListener('click', () => {
+                if (currentScoreMatchId) {
+                    handleSaveScore(currentScoreMatchId);
+                    scoreModalEl.classList.add('hidden');
+                }
+            });
+
+            executeImportBtn.addEventListener('click', executeImport);
+
+            document.addEventListener('change', (e) => {
+                if (e.target.id === 'demo-date-picker') {
+                    const newDate = e.target.value;
+                    if (newDate) {
+                        state.currentAppDate = newDate;
+                        renderApp();
+                    }
+                }
+            });
+
+            // Global click listener for navigation and other actions
+            document.addEventListener('click', (e) => {
+                const target = e.target.closest('[data-action]');
+                if (!target) return;
+
+                const action = target.getAttribute('data-action');
+                const id = target.getAttribute('data-id');
+
+                switch (action) {
+                    case 'navigate':
+                        state.currentView = id;
+                        state.isCreatingTournament = false; // Reset creation state on navigate
+                        renderApp();
+                        break;
+                    case 'show-login':
+                        loginModalEl.classList.remove('hidden');
+                        loginPasswordEl.focus();
+                        break;
+                    case 'logout':
+                        state.isAdmin = false;
+                        state.currentView = 'MAIN';
+                        state.isCreatingTournament = false;
+                        renderApp();
+                        break;
+                    case 'advance-date':
+                        advanceDate(parseInt(id));
+                        break;
+                    case 'auto-match':
+                        handleAutoMatch();
+                        break;
+                    case 'show-score-input':
+                        handleShowScoreInput(id);
+                        break;
+                    case 'delete-match':
+                        deleteMatch(id);
+                        break;
+                    case 'save-score':
+                        handleSaveScore(id);
+                        break;
+                    case 'toggle-availability':
+                        toggleTeamAvailability(id);
+                        break;
+                    case 'toggle-doubleheader':
+                        toggleTeamDoubleheader(id);
+                        break;
+                    case 'delete-team':
+                        deleteTeam(id);
+                        break;
+                    case 'delete-ground':
+                        deleteGround(id);
+                        break;
+                    case 'delete-booking':
+                        deleteBooking(id);
+                        break;
+                    case 'add-team':
+                        handleAddTeam();
+                        break;
+                    case 'show-import':
+                        importModalEl.classList.remove('hidden');
+                        break;
+                    case 'add-ground':
+                        handleAddGround();
+                        break;
+                    case 'add-booking':
+                        handleAddBooking();
+                        break;
+                    case 'start-tournament-creation':
+                        state.isCreatingTournament = true;
+                        state.selectedTeamsForTournament = [];
+                        state.newTournamentName = '';
+                        renderApp();
+                        break;
+                    case 'cancel-tournament-creation':
+                        state.isCreatingTournament = false;
+                        renderApp();
+                        break;
+                    case 'toggle-tournament-team':
+                        const nameInput = document.getElementById('new-tournament-name');
+                        if (nameInput) state.newTournamentName = nameInput.value;
+                        toggleTournamentTeam(id);
+                        break;
+                    case 'select-all-teams':
+                        const nameInputAll = document.getElementById('new-tournament-name');
+                        if (nameInputAll) state.newTournamentName = nameInputAll.value;
+                        state.selectedTeamsForTournament = state.teams.map(t => t.id);
+                        renderApp();
+                        break;
+                    case 'deselect-all-teams':
+                        const nameInputNone = document.getElementById('new-tournament-name');
+                        if (nameInputNone) state.newTournamentName = nameInputNone.value;
+                        state.selectedTeamsForTournament = [];
+                        renderApp();
+                        break;
+                    case 'create-tournament':
+                        handleCreateTournament(id === 'auto');
+                        break;
+                    case 'edit-tournament-title':
+                        const currentTitle = target.getAttribute('data-title');
+                        const tId = target.getAttribute('data-tournament-id');
+                        const newTitle = prompt('新しい大会名を入力してください', currentTitle);
+                        if (newTitle && newTitle.trim()) {
+                            handleUpdateTournamentTitle(tId, newTitle.trim());
+                        }
+                        break;
+                    case 'toggle-booking-ui':
+                        state.activeBookingGroundId = state.activeBookingGroundId === id ? null : id;
+                        renderApp();
+                        break;
+                    case 'add-quick-booking':
+                        const qbDate = document.getElementById(`quick-booking-date-${id}`).value;
+                        const qbSlot = target.getAttribute('data-slot');
+                        handleQuickBooking(id, qbDate, qbSlot);
+                        break;
+                }
+            });
+        }
+
+        // Core Logic Functions
+        function advanceDate(days) {
+            const d = new Date(state.currentAppDate);
+            d.setDate(d.getDate() + days);
+            state.currentAppDate = d.toISOString().split('T')[0];
+            renderApp();
+        }
+
+        function toggleTeamAvailability(teamId) {
+            state.teams = state.teams.map(t => t.id === teamId ? { ...t, isAvailableThisWeek: !t.isAvailableThisWeek } : t);
+            saveData();
+            renderApp();
+        }
+
+        function toggleTeamDoubleheader(teamId) {
+            state.teams = state.teams.map(t => t.id === teamId ? { ...t, allowDoubleheader: !t.allowDoubleheader } : t);
+            saveData();
+            renderApp();
+        }
+
+        function deleteTeam(id) {
+            if (confirm('本当に削除しますか？')) {
+                state.teams = state.teams.filter(t => t.id !== id);
+                saveData();
+                renderApp();
+            }
+        }
+
+        function deleteGround(id) {
+            if (confirm('本当に削除しますか？')) {
+                state.groundMasters = state.groundMasters.filter(m => m.id !== id);
+                saveData();
+                renderApp();
+            }
+        }
+
+        function deleteBooking(id) {
+            if (confirm('本当に削除しますか？')) {
+                state.bookings = state.bookings.filter(b => b.id !== id);
+                saveData();
+                renderApp();
+            }
+        }
+
+        function handleAddTeam() {
+            const name = document.getElementById('new-team-name').value;
+            const rep = document.getElementById('new-team-rep').value;
+            if (!name) return;
+            state.teams.push({
+                id: `t-${Date.now()}`,
+                name,
+                representative: rep,
+                isActive: true,
+                isAvailableThisWeek: true,
+                allowDoubleheader: false
+            });
+            saveData();
+            renderApp();
+        }
+
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+                const bstr = evt.target.result;
+                const wb = XLSX.read(bstr, { type: 'binary' });
+                const wsname = wb.SheetNames[0];
+                const ws = wb.Sheets[wsname];
+                currentImportData = XLSX.utils.sheet_to_json(ws, { header: 1 });
+                renderImportPreview();
+            };
+            reader.readAsBinaryString(file);
+        }
+
+        function renderImportPreview() {
+            if (!currentImportData || currentImportData.length === 0) return;
+
+            importPreviewArea.classList.remove('hidden');
+            executeImportBtn.classList.remove('hidden');
+
+            let html = '<thead><tr><th>行</th>';
+            const maxCols = Math.min(currentImportData[0].length, 10);
+            for (let i = 0; i < maxCols; i++) {
+                html += `<th>列 ${String.fromCharCode(65 + i)}</th>`;
+            }
+            html += '</tr></thead><tbody>';
+
+            currentImportData.slice(0, 10).forEach((row, idx) => {
+                html += `<tr><td style="background: var(--bg-slate-50); font-weight: 900; text-align: center">${idx + 1}</td>`;
+                for (let i = 0; i < maxCols; i++) {
+                    html += `<td style="border: 1px solid var(--bg-slate-100); padding: 0.5rem">${row[i] || ''}</td>`;
+                }
+                html += '</tr>';
+            });
+            html += '</tbody>';
+            importPreviewTable.innerHTML = html;
+        }
+
+        function resetImport() {
+            importFileInput.value = '';
+            importPreviewArea.classList.add('hidden');
+            executeImportBtn.classList.add('hidden');
+            currentImportData = null;
+        }
+
+        function executeImport() {
+            if (!currentImportData) return;
+
+            const startRow = parseInt(importStartRowInput.value) - 1;
+            const strategy = importConflictStrategy.value;
+            const rows = currentImportData.slice(startRow);
+
+            let addedCount = 0;
+            let updatedCount = 0;
+            let skippedCount = 0;
+
+            rows.forEach(row => {
+                const name = row[0];
+                const rep = row[1] || '';
+                
+                if (!name) return;
+
+                const existingTeamIdx = state.teams.findIndex(t => t.name === name);
+
+                if (existingTeamIdx !== -1) {
+                    if (strategy === 'overwrite') {
+                        state.teams[existingTeamIdx].representative = rep;
+                        updatedCount++;
+                    } else {
+                        skippedCount++;
+                    }
+                } else {
+                    state.teams.push({
+                        id: `t-${Date.now()}-${addedCount}`,
+                        name,
+                        representative: rep,
+                        isActive: true,
+                        isAvailableThisWeek: true,
+                        allowDoubleheader: false
+                    });
+                    addedCount++;
+                }
+            });
+
+            saveData();
+            renderApp();
+            importModalEl.classList.add('hidden');
+            resetImport();
+            alert(`インポート完了: 新規 ${addedCount}件, 更新 ${updatedCount}件, スキップ ${skippedCount}件`);
+        }
+
+        function handleAddGround() {
+            const name = document.getElementById('new-ground-name').value;
+            const location = document.getElementById('new-ground-location').value;
+            if (!name) return;
+            state.groundMasters.push({
+                id: `gm-${Date.now()}`,
+                name,
+                location
+            });
+            saveData();
+            renderApp();
+        }
+
+        function handleAddBooking() {
+            // Replaced by handleQuickBooking
+        }
+
+        function handleQuickBooking(groundId, date, slot) {
+            if (slot === 'all') {
+                [1, 2, 3, 4].forEach(s => {
+                    state.bookings.push({
+                        id: `b-${Date.now()}-${s}`,
+                        groundMasterId: groundId,
+                        date,
+                        slot: s,
+                        isMatchAssigned: false
+                    });
+                });
+            } else {
+                state.bookings.push({
+                    id: `b-${Date.now()}`,
+                    groundMasterId: groundId,
+                    date,
+                    slot: parseInt(slot),
+                    isMatchAssigned: false
+                });
+            }
+            saveData();
+            renderApp();
+            alert('確保情報を登録しました。');
+        }
+
+        function getUpcomingSundays(startDateStr, count = 5) {
+            const dates = [];
+            let d = new Date(startDateStr);
+            let day = d.getDay();
+            let diff = (7 - day) % 7;
+            d.setDate(d.getDate() + diff);
+            
+            for (let i = 0; i < count; i++) {
+                dates.push(d.toISOString().split('T')[0]);
+                d.setDate(d.getDate() + 7);
+            }
+            return dates;
+        }
+
+        function getRoundName(level, maxLevel) {
+            if (level === 0) return '決勝';
+            if (level === 1) return '準決勝';
+            if (level === 2) return '準々決勝';
+            const roundNum = maxLevel - level + 1;
+            return `${roundNum}回戦`;
+        }
+
+        function handleAutoMatch() {
+            const unassignedBookings = state.bookings
+                .filter(b => !b.isMatchAssigned && b.date >= state.currentAppDate)
+                .sort((a, b) => a.date.localeCompare(b.date) || a.slot - b.slot);
+
+            if (unassignedBookings.length === 0) {
+                alert("空きグラウンドがありません。");
+                return;
+            }
+
+            const availableTeams = state.teams.filter(t => t.isAvailableThisWeek);
+            const newMatches = [];
+            let bookingIdx = 0;
+
+            // 1. Prioritize Tournament Matches
+            const pendingTournamentPairs = [];
+            state.tournaments.forEach(t => {
+                const maxLevel = getMaxLevel(t.bracket);
+                findPendingPairs(t.bracket, t.id, maxLevel, pendingTournamentPairs);
+            });
+
+            for (const pair of pendingTournamentPairs) {
+                if (bookingIdx >= unassignedBookings.length) break;
+
+                const teamA = availableTeams.find(t => t.id === pair.teamAId);
+                const teamB = availableTeams.find(t => t.id === pair.teamBId);
+
+                const isTeamABusy = newMatches.some(m => m.teamAId === pair.teamAId || m.teamBId === pair.teamAId);
+                const isTeamBBusy = newMatches.some(m => m.teamAId === pair.teamBId || m.teamBId === pair.teamBId);
+
+                if (teamA && teamB && !isTeamABusy && !isTeamBBusy) {
+                    const booking = unassignedBookings[bookingIdx];
+                    newMatches.push({
+                        id: `m-${Date.now()}-t-${bookingIdx}`,
+                        date: booking.date,
+                        bookingId: booking.id,
+                        teamAId: teamA.id,
+                        teamBId: teamB.id,
+                        tournamentId: pair.tournamentId,
+                        nodeId: pair.nodeId,
+                        title: pair.title,
+                        roundName: pair.roundName,
+                        status: 'SCHEDULED'
+                    });
+                    booking.isMatchAssigned = true;
+                    bookingIdx++;
+                }
+            }
+
+            // 2. Fill remaining bookings with Open Matches
+            const remainingTeams = availableTeams.filter(t => 
+                !newMatches.some(m => m.teamAId === t.id || m.teamBId === t.id)
+            );
+
+            for (let i = 0; i < remainingTeams.length && bookingIdx < unassignedBookings.length; i += 2) {
+                if (i + 1 < remainingTeams.length) {
+                    const teamA = remainingTeams[i];
+                    const teamB = remainingTeams[i+1];
+                    const booking = unassignedBookings[bookingIdx];
+
+                    newMatches.push({
+                        id: `m-${Date.now()}-o-${bookingIdx}`,
+                        date: booking.date,
+                        bookingId: booking.id,
+                        teamAId: teamA.id,
+                        teamBId: teamB.id,
+                        status: 'SCHEDULED'
+                    });
+
+                    booking.isMatchAssigned = true;
+                    bookingIdx++;
+                }
+            }
+
+            if (newMatches.length > 0) {
+                state.matches = [...state.matches, ...newMatches];
+                alert(`${newMatches.length}件のマッチングを行いました。`);
+                saveData();
+                renderApp();
+            } else {
+                alert("マッチング可能なチームがいません。");
+            }
+        }
+
+        function getWinner(node, tournamentId) {
+            if (node.teamId) return node.teamId;
+            const match = state.matches.find(m => m.tournamentId === tournamentId && m.nodeId === node.id && m.status === 'FINISHED');
+            if (match) {
+                return match.scoreA > match.scoreB ? match.teamAId : match.teamBId;
+            }
+            return null;
+        }
+
+        function getMaxLevel(node) {
+            if (!node) return 0;
+            if (node.teamId) return node.level;
+            return Math.max(getMaxLevel(node.left), getMaxLevel(node.right));
+        }
+
+        function findPendingPairs(node, tournamentId, maxLevel, pairs = []) {
+            if (!node || node.teamId) return pairs;
+            
+            const winner = getWinner(node, tournamentId);
+            if (winner) return pairs;
+            
+            const scheduled = state.matches.find(m => m.tournamentId === tournamentId && m.nodeId === node.id);
+            if (scheduled) {
+                findPendingPairs(node.left, tournamentId, maxLevel, pairs);
+                findPendingPairs(node.right, tournamentId, maxLevel, pairs);
+                return pairs;
+            }
+
+            const leftWinner = getWinner(node.left, tournamentId);
+            const rightWinner = getWinner(node.right, tournamentId);
+
+            if (leftWinner && rightWinner) {
+                pairs.push({
+                    tournamentId,
+                    nodeId: node.id,
+                    teamAId: leftWinner,
+                    teamBId: rightWinner,
+                    title: state.tournaments.find(t => t.id === tournamentId).title,
+                    roundName: getRoundName(node.level, maxLevel)
+                });
+            } else {
+                findPendingPairs(node.left, tournamentId, maxLevel, pairs);
+                findPendingPairs(node.right, tournamentId, maxLevel, pairs);
+            }
+            return pairs;
+        }
+
+        function deleteMatch(id) {
+            if (!state.isAdmin) return;
+            if (confirm('本当に削除しますか？')) {
+                const match = state.matches.find(m => m.id === id);
+                if (match) {
+                    const booking = state.bookings.find(b => b.id === match.bookingId);
+                    if (booking) booking.isMatchAssigned = false;
+                }
+                state.matches = state.matches.filter(m => m.id !== id);
+                saveData();
+                renderApp();
+            }
+        }
+
+        function handleSaveScore(matchId) {
+            const scoreA = parseInt(scoreModalInputA.value) || 0;
+            const scoreB = parseInt(scoreModalInputB.value) || 0;
+            
+            state.matches = state.matches.map(m => 
+                m.id === matchId ? { ...m, scoreA, scoreB, status: 'FINISHED' } : m
+            );
+            saveData();
+            renderApp();
+        }
+
+        function handleShowScoreInput(matchId) {
+            const match = state.matches.find(m => m.id === matchId);
+            if (!match) return;
+
+            const teamA = state.teams.find(t => t.id === match.teamAId);
+            const teamB = state.teams.find(t => t.id === match.teamBId);
+            const booking = state.bookings.find(b => b.id === match.bookingId);
+            const ground = state.groundMasters.find(g => g.id === booking?.groundMasterId);
+
+            currentScoreMatchId = matchId;
+            scoreModalMatchInfo.textContent = `${match.date} ${SLOT_LABELS[booking?.slot]} @ ${ground?.name}`;
+            scoreModalTeamA.textContent = teamA?.name || '不明';
+            scoreModalTeamB.textContent = teamB?.name || '不明';
+            scoreModalInputA.value = match.scoreA || 0;
+            scoreModalInputB.value = match.scoreB || 0;
+
+            scoreModalEl.classList.remove('hidden');
+        }
+
+        function toggleTournamentTeam(teamId) {
+            if (state.selectedTeamsForTournament.includes(teamId)) {
+                state.selectedTeamsForTournament = state.selectedTeamsForTournament.filter(id => id !== teamId);
+            } else {
+                state.selectedTeamsForTournament.push(teamId);
+            }
+            renderApp();
+        }
+
+        function createBracket(teamIds, level = 0) {
+            if (teamIds.length === 1) {
+                return { id: `b-${Math.random()}`, teamId: teamIds[0], level };
+            }
+            const mid = Math.ceil(teamIds.length / 2);
+            return {
+                id: `b-${Math.random()}`,
+                left: createBracket(teamIds.slice(0, mid), level + 1),
+                right: createBracket(teamIds.slice(mid), level + 1),
+                level
+            };
+        }
+
+        function handleCreateTournament(autoLottery) {
+            const name = state.newTournamentName || '無題の大会';
+            
+            if (state.selectedTeamsForTournament.length < 2) {
+                alert("少なくとも2チーム以上選択してください。");
+                return;
+            }
+
+            let lotteryTeams = [...state.selectedTeamsForTournament];
+            if (autoLottery) {
+                lotteryTeams.sort(() => Math.random() - 0.5);
+            }
+
+            const newTournament = {
+                id: `t-${Date.now()}`,
+                title: name,
+                participants: lotteryTeams,
+                bracket: createBracket(lotteryTeams),
+                status: 'PLANNED'
+            };
+
+            state.tournaments.push(newTournament);
+            state.isCreatingTournament = false;
+            state.newTournamentName = ''; // Reset
+            state.selectedTeamsForTournament = []; // Reset
+            alert('トーナメントを作成しました。');
+            saveData();
+            renderApp();
+        }
+
+        function handleUpdateTournamentTitle(tournamentId, newTitle) {
+            state.tournaments = state.tournaments.map(t => 
+                t.id === tournamentId ? { ...t, title: newTitle } : t
+            );
+            saveData();
+            renderApp();
+        }
+
+        // Rendering Functions
+        function renderApp() {
+            renderSidebar();
+            renderMainView();
+        }
+
+        function renderSidebar() {
+            sidebarEl.innerHTML = `
+                <div class="sidebar-header">
+                    <div class="logo-container">
+                        ${ICONS.trophy}
+                    </div>
+                    <div class="sidebar-title">
+                        <h1>BaseMatch <span class="pro">Pro</span></h1>
+                        <p class="sidebar-subtitle">Matching System</p>
+                    </div>
+                </div>
+                
+                <div class="nav-links">
+                    <button class="nav-btn ${state.currentView === 'MAIN' ? 'active' : ''}" data-action="navigate" data-id="MAIN">
+                        ${ICONS.dashboard}
+                        <span>${state.isAdmin ? '対戦カード・結果入力' : '対戦予定'}</span>
+                    </button>
+                    <button class="nav-btn ${state.currentView === 'GROUNDS' ? 'active' : ''}" data-action="navigate" data-id="GROUNDS">
+                        ${ICONS.mapPin}
+                        <span>${state.isAdmin ? 'グラウンド管理' : 'グラウンド確保状況'}</span>
+                    </button>
+                    <button class="nav-btn ${state.currentView === 'TOURNAMENTS' ? 'active' : ''}" data-action="navigate" data-id="TOURNAMENTS">
+                        ${ICONS.trophy}
+                        <span>${state.isAdmin ? 'トーナメント管理' : 'トーナメント'}</span>
+                    </button>
+                    <button class="nav-btn ${state.currentView === 'TEAMS' ? 'active' : ''}" data-action="navigate" data-id="TEAMS">
+                        ${ICONS.users}
+                        <span>${state.isAdmin ? 'チーム管理' : 'チーム一覧'}</span>
+                    </button>
+                </div>
+
+                ${state.isAdmin ? `
+                    <div class="mt-4" style="background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 1rem; border: 1px solid rgba(16,185,129,0.2)">
+                        <div style="font-size: 10px; color: var(--emerald-400); font-weight: 900; text-transform: uppercase; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem">
+                            ${ICONS.fastForward} デモモード
+                        </div>
+                        <div style="font-size: 12px; margin-bottom: 0.5rem">現在の日付: <b>${state.currentAppDate}</b></div>
+                        <div style="margin-bottom: 0.5rem;">
+                            <input type="date" id="demo-date-picker" value="${state.currentAppDate}" style="width: 100%; padding: 0.5rem; border-radius: 0.5rem; border: 1px solid var(--bg-slate-700); background: var(--bg-slate-800); color: white; font-size: 12px; outline: none; color-scheme: dark;">
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem">
+                            <button class="btn btn-dark" style="font-size: 10px; padding: 0.5rem" data-action="advance-date" data-id="1">+1日</button>
+                            <button class="btn btn-dark" style="font-size: 10px; padding: 0.5rem" data-action="advance-date" data-id="7">+1週</button>
+                        </div>
+                    </div>
+                ` : ''}
+
+                <div class="sidebar-footer">
+                    <div class="flex items-center justify-between" style="font-size: 10px; color: var(--bg-slate-500); font-weight: 900; text-transform: uppercase; padding: 0 0.5rem">
+                        <span>ユーザーロール</span>
+                        ${state.isAdmin ? 
+                            `<span style="color: var(--emerald-400); display: flex; items-center; gap: 0.25rem">${ICONS.shieldCheck} 事務局</span>` : 
+                            `<span style="color: var(--bg-slate-400); display: flex; items-center; gap: 0.25rem">${ICONS.shieldAlert} 一般</span>`
+                        }
+                    </div>
+                    
+                    ${!state.isAdmin ? `
+                        <button class="btn btn-dark w-full" data-action="show-login">
+                            ${ICONS.login} 事務局ログイン
+                        </button>
+                    ` : `
+                        <button class="btn btn-dark w-full" data-action="logout" style="color: var(--red-400)">
+                            ${ICONS.logout} ログアウト
+                        </button>
+                    `}
+                </div>
+            `;
+        }
+
+        function renderMainView() {
+            if (state.currentView === 'MAIN') {
+                renderWeeklyMatching();
+            } else if (state.currentView === 'GROUNDS') {
+                renderGroundManagement();
+            } else if (state.currentView === 'TOURNAMENTS') {
+                renderTournamentManagement();
+            } else if (state.currentView === 'TEAMS') {
+                renderTeamManagement();
+            }
+        }
+
+        function renderWeeklyMatching() {
+            const dates = [...new Set(state.matches.map(m => m.date))].sort((a, b) => b.localeCompare(a));
+            
+            mainContentEl.innerHTML = `
+                <div class="view-header">
+                    <div class="view-title">
+                        <h2>${state.isAdmin ? '対戦カード・結果管理' : '対戦予定'}</h2>
+                        <p>週次の出場可否に基づき、最適な対戦カードを生成します。</p>
+                    </div>
+                    ${state.isAdmin ? `
+                        <button class="btn btn-primary" data-action="auto-match">
+                            ${ICONS.sparkles} マッチングを実行
+                        </button>
+                    ` : ''}
+                </div>
+
+                <div class="flex flex-col gap-8">
+                    ${dates.length === 0 ? `
+                        <div class="card" style="text-align: center; padding: 4rem; border-style: dashed">
+                            <p style="color: var(--bg-slate-400); font-weight: 700">予定されている試合はありません。</p>
+                        </div>
+                    ` : dates.map(date => renderDateTable(date)).join('')}
+                    
+                    <div class="flex flex-col gap-4">
+                        <div class="card" style="background: var(--bg-slate-900); color: white">
+                            <h4 style="margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem">${ICONS.calendar} 登録状況</h4>
+                            <div style="display: flex; flex-direction: column; gap: 0.75rem">
+                                <div class="flex justify-between items-center" style="background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 1rem">
+                                    <span style="font-size: 12px; color: var(--bg-slate-400)">試合数</span>
+                                    <span style="font-size: 1.5rem; font-weight: 900">${state.matches.length}</span>
+                                </div>
+                                <div class="flex justify-between items-center" style="background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 1rem">
+                                    <span style="font-size: 12px; color: var(--bg-slate-400)">空き枠</span>
+                                    <span style="font-size: 1.5rem; font-weight: 900">${state.bookings.filter(b => !b.isMatchAssigned).length}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                ${renderHelpSection('対戦カード・結果管理', [
+                    { q: "マッチングはどうやって行われますか？", a: "事務局が「マッチングを実行」ボタンを押すと、空きグラウンドと出場可能なチームを自動で組み合わせます。トーナメント試合が優先されます。" },
+                    { q: "スコアの入力は誰ができますか？", a: "事務局権限を持つユーザーのみが入力可能です。試合終了後、各カードの入力欄から保存してください。" },
+                    { q: "オープン戦とは何ですか？", a: "トーナメント以外の、通常の交流試合を指します。" }
+                ])}
+            `;
+        }
+
+        function renderDateTable(date) {
+            const matchesInDate = state.matches.filter(m => m.date === date);
+            const bookingsInDate = state.bookings.filter(b => b.date === date);
+            
+            const groundIds = [...new Set([
+                ...matchesInDate.map(m => {
+                    const b = state.bookings.find(bk => bk.id === m.bookingId);
+                    return b?.groundMasterId;
+                }),
+                ...bookingsInDate.map(b => b.groundMasterId)
+            ])].filter(id => id);
+
+            const grounds = state.groundMasters.filter(g => groundIds.includes(g.id));
+            const slots = [1, 2, 3, 4];
+
+            return `
+                <div class="card" style="padding: 0; overflow: hidden">
+                    <div style="background: var(--bg-slate-100); padding: 1rem 1.5rem; border-bottom: 1px solid var(--bg-slate-200)">
+                        <h3 style="font-size: 1.125rem; font-weight: 900">${date} の対戦スケジュール</h3>
+                    </div>
+                    <div style="overflow-x: auto">
+                        <table class="match-table">
+                            <thead>
+                                <tr>
+                                    <th style="min-width: 12rem">グラウンド</th>
+                                    ${slots.map(s => `<th>第${s}枠</th>`).join('')}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${grounds.map(ground => `
+                                    <tr>
+                                        <td style="font-weight: 800; background: var(--bg-slate-50)">${ground.name}</td>
+                                        ${slots.map(slot => {
+                                            const booking = bookingsInDate.find(b => b.groundMasterId === ground.id && b.slot === slot);
+                                            const match = matchesInDate.find(m => m.bookingId === booking?.id);
+                                            
+                                            if (!booking) return '<td class="empty-cell">-</td>';
+                                            if (!match) return '<td class="empty-cell">確保済み (未対戦)</td>';
+                                            
+                                            const teamA = state.teams.find(t => t.id === match.teamAId);
+                                            const teamB = state.teams.find(t => t.id === match.teamBId);
+                                            const isFinished = match.status === 'FINISHED';
+                                            const canEnterResult = state.isAdmin && !isFinished && state.currentAppDate > match.date;
+
+                                            return `
+                                                <td class="match-cell ${isFinished ? 'finished' : ''}">
+                                                    <div class="match-cell-content">
+                                                        <div class="match-type" style="color: ${match.tournamentId ? 'var(--emerald-600)' : 'var(--bg-slate-400)'}">
+                                                            ${match.tournamentId ? `${match.title} ${match.roundName}` : 'オープン戦'}
+                                                        </div>
+                                                        <div class="match-teams-mini">
+                                                            <span class="team-name">${teamA?.name || '不明'}</span>
+                                                            <span class="vs">vs</span>
+                                                            <span class="team-name">${teamB?.name || '不明'}</span>
+                                                        </div>
+                                                        ${isFinished ? `
+                                                            <div class="match-score-mini">
+                                                                ${match.scoreA} - ${match.scoreB}
+                                                            </div>
+                                                        ` : ''}
+                                                        ${canEnterResult ? `
+                                                            <button class="btn btn-primary" style="font-size: 10px; padding: 0.25rem; margin-top: 0.5rem; width: 100%" data-action="show-score-input" data-id="${match.id}">
+                                                                結果入力
+                                                            </button>
+                                                        ` : ''}
+                                                        ${state.isAdmin && !isFinished ? `
+                                                            <button class="btn btn-ghost-danger" style="font-size: 10px; padding: 0.25rem; margin-top: 0.25rem; width: 100%" data-action="delete-match" data-id="${match.id}">
+                                                                削除
+                                                            </button>
+                                                        ` : ''}
+                                                        ${!state.isAdmin && !isFinished ? `
+                                                            <button class="btn btn-secondary" style="font-size: 10px; padding: 0.25rem; margin-top: 0.5rem; width: 100%; cursor: default">
+                                                                対戦予定
+                                                            </button>
+                                                        ` : ''}
+                                                    </div>
+                                                </td>
+                                            `;
+                                        }).join('')}
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderGroundManagement() {
+            mainContentEl.innerHTML = `
+                <div class="view-header">
+                    <div class="view-title">
+                        <h2>${state.isAdmin ? 'グラウンド・施設管理' : 'グラウンド確保状況'}</h2>
+                        <p>${state.isAdmin ? '候補グラウンドの登録と、時間枠の確保を行います。' : '各グラウンドの確保状況を確認できます。'}</p>
+                    </div>
+                </div>
+
+                ${state.isAdmin ? `
+                    <div class="card" style="margin-bottom: 2rem">
+                        <h3 class="mb-4">新規グラウンド登録</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <input type="text" id="new-ground-name" placeholder="グラウンド名" style="padding: 0.75rem; border-radius: 0.5rem; border: 1px solid var(--bg-slate-200)">
+                            <input type="text" id="new-ground-location" placeholder="場所" style="padding: 0.75rem; border-radius: 0.5rem; border: 1px solid var(--bg-slate-200)">
+                            <button class="btn btn-primary" data-action="add-ground">登録</button>
+                        </div>
+                    </div>
+                ` : ''}
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    ${state.groundMasters.map(m => {
+                        const isActive = state.activeBookingGroundId === m.id;
+                        return `
+                            <div class="card" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <p style="font-weight: 800; font-size: 1.25rem">${m.name}</p>
+                                        <p style="font-size: 12px; color: var(--bg-slate-500)">${m.location}</p>
+                                    </div>
+                                    ${state.isAdmin ? `<button class="btn btn-ghost-danger" data-action="delete-ground" data-id="${m.id}">${ICONS.trash}</button>` : ''}
+                                </div>
+                                
+                                ${state.isAdmin ? `
+                                    <button class="btn ${isActive ? 'btn-dark' : 'btn-secondary'}" style="width: 100%; font-size: 12px" data-action="toggle-booking-ui" data-id="${m.id}">
+                                        ${isActive ? '閉じる' : '確保設定を開く'}
+                                    </button>
+                                    
+                                    ${isActive ? `
+                                        <div style="background: var(--bg-slate-50); padding: 1rem; border-radius: 1rem; border: 1px solid var(--bg-slate-200); display: flex; flex-direction: column; gap: 1rem">
+                                            <div>
+                                                <label style="font-size: 10px; font-weight: 900; color: var(--bg-slate-400); display: block; margin-bottom: 0.5rem">日付を選択</label>
+                                                <select id="quick-booking-date-${m.id}" style="width: 100%; padding: 0.5rem; border-radius: 0.5rem; border: 1px solid var(--bg-slate-200); font-size: 12px">
+                                                    ${getUpcomingSundays(state.currentAppDate).map(date => `<option value="${date}">${date}</option>`).join('')}
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label style="font-size: 10px; font-weight: 900; color: var(--bg-slate-400); display: block; margin-bottom: 0.5rem">枠を選択</label>
+                                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem">
+                                                    ${[1, 2, 3, 4].map(s => `
+                                                        <button class="btn btn-secondary" style="font-size: 10px; padding: 0.5rem" 
+                                                                data-action="add-quick-booking" data-id="${m.id}" data-slot="${s}">
+                                                            第${s}枠
+                                                        </button>
+                                                    `).join('')}
+                                                    <button class="btn btn-primary" style="grid-column: span 2; font-size: 10px; padding: 0.5rem" 
+                                                            data-action="add-quick-booking" data-id="${m.id}" data-slot="all">
+                                                        全枠一括確保
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ` : ''}
+                                ` : ''}
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+
+                <div class="mt-8">
+                    <h3 class="mb-4">確保済みスロット一覧</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        ${state.bookings.length === 0 ? `<p style="color: var(--bg-slate-400); font-size: 14px">確保済みの枠はありません。</p>` : ''}
+                        ${state.bookings.sort((a, b) => a.date.localeCompare(b.date) || a.slot - b.slot).map(b => {
+                            const master = state.groundMasters.find(m => m.id === b.groundMasterId);
+                            return `
+                                <div class="card" style="padding: 1.5rem">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span style="font-weight: 800">${master?.name || '不明'}</span>
+                                        ${state.isAdmin ? `<button class="btn btn-ghost-danger" data-action="delete-booking" data-id="${b.id}">${ICONS.trash}</button>` : ''}
+                                    </div>
+                                    <div style="font-size: 12px; color: var(--bg-slate-500)">
+                                        <p>${b.date}</p>
+                                        <p>${SLOT_LABELS[b.slot]}</p>
+                                    </div>
+                                    <div style="margin-top: 1rem">
+                                        ${b.isMatchAssigned ? 
+                                            `<span style="font-size: 10px; color: var(--blue-500); font-weight: 900">MATCH ASSIGNED</span>` : 
+                                            `<span style="font-size: 10px; color: var(--bg-slate-300); font-weight: 900">VACANT</span>`
+                                        }
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+
+                ${renderHelpSection('グラウンド確保状況', [
+                    { q: "グラウンドの確保とは何ですか？", a: "連盟が利用可能なグラウンドの枠（日付と時間帯）をシステムに登録することです。これが登録されないとマッチングが行われません。" },
+                    { q: "各枠の時間帯は？", a: "第1枠(09-11時)、第2枠(11-13時)、第3枠(13-15時)、第4枠(15-17時)を想定しています。" },
+                    { q: "確保のキャンセルは？", a: "事務局画面の「確保済みスロット一覧」にあるゴミ箱アイコンから削除できます。" }
+                ])}
+            `;
+        }
+
+        function renderTournamentManagement() {
+            if (state.isCreatingTournament && state.isAdmin) {
+                mainContentEl.innerHTML = `
+                    <div class="view-header">
+                        <div class="view-title">
+                            <h2>大会企画ワークスペース</h2>
+                            <p>チームを選択してトーナメントを作成します。</p>
+                        </div>
+                        <button class="btn btn-secondary" data-action="cancel-tournament-creation">キャンセル</button>
+                    </div>
+
+                    <div class="card" style="margin-bottom: 2rem">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="flex flex-col gap-4">
+                                <label style="font-size: 12px; font-weight: 900; color: var(--bg-slate-400)">大会名</label>
+                                <input type="text" id="new-tournament-name" placeholder="例: 第1回 岡崎カップ" value="${state.newTournamentName}" style="width: 100%; padding: 1rem; border-radius: 1rem; border: 1px solid var(--bg-slate-200)">
+                                
+                                <div style="background: var(--emerald-50); padding: 1rem; border-radius: 1rem; border: 1px solid var(--emerald-100); font-size: 14px; color: var(--emerald-700)">
+                                    選択したチーム数に基づいて自動的にトーナメント枠を生成します。
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col gap-4">
+                                <div class="flex justify-between items-center">
+                                    <label style="font-size: 12px; font-weight: 900; color: var(--bg-slate-400)">チーム選択</label>
+                                    <div class="flex gap-2">
+                                        <button class="btn btn-secondary" style="font-size: 10px; padding: 0.25rem 0.5rem" data-action="select-all-teams">全選択</button>
+                                        <button class="btn btn-secondary" style="font-size: 10px; padding: 0.25rem 0.5rem" data-action="deselect-all-teams">解除</button>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2" style="max-height: 200px; overflow-y: auto; padding: 0.5rem">
+                                    ${state.teams.map(team => `
+                                        <button class="btn ${state.selectedTeamsForTournament.includes(team.id) ? 'btn-primary' : 'btn-secondary'}" 
+                                                style="font-size: 12px; padding: 0.5rem" 
+                                                data-action="toggle-tournament-team" data-id="${team.id}">
+                                            ${team.name}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--bg-slate-100); display: flex; gap: 1rem">
+                            <button class="btn btn-primary" style="flex: 1" data-action="create-tournament" data-id="auto">自動抽選で作成</button>
+                            <button class="btn btn-dark" style="flex: 1" data-action="create-tournament" data-id="manual">選択順で作成</button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            mainContentEl.innerHTML = `
+                <div class="view-header">
+                    <div class="view-title">
+                        <h2>${state.isAdmin ? 'トーナメント管理' : 'トーナメント表'}</h2>
+                        <p>大会の企画状況と、進行を確認できます。</p>
+                    </div>
+                    ${state.isAdmin ? `
+                        <button class="btn btn-dark" data-action="start-tournament-creation">
+                            ${ICONS.trophy} 新規大会を企画
+                        </button>
+                    ` : ''}
+                </div>
+                
+                ${state.tournaments.length === 0 ? `
+                    <div class="card" style="text-align: center; padding: 5rem; border-style: dashed">
+                        <p style="color: var(--bg-slate-400); font-weight: 700">現在進行中の大会はありません。</p>
+                    </div>
+                ` : state.tournaments.map(t => `
+                    <div class="card" style="margin-bottom: 2rem; padding: 0; overflow: hidden">
+                        <div style="background: var(--bg-slate-900); color: white; padding: 2rem">
+                            <div class="flex justify-between items-center">
+                                <h3 style="font-size: 1.5rem; font-weight: 900; font-style: italic">${t.title} (${t.participants.length}チーム参戦)</h3>
+                                ${state.isAdmin ? `
+                                    <button class="btn btn-secondary" style="font-size: 12px; padding: 0.5rem 1rem" data-action="edit-tournament-title" data-title="${t.title}" data-tournament-id="${t.id}">
+                                        ${ICONS.edit} 名称変更
+                                    </button>
+                                ` : ''}
+                            </div>
+                            <p style="font-size: 12px; color: var(--bg-slate-400)">トーナメント表</p>
+                        </div>
+                        <div style="padding: 3rem; overflow-x: auto; background: var(--bg-slate-50)">
+                            <div class="bracket-container">
+                                ${renderBracketLevels(t.bracket, t.id)}
+                            </div>
+                        </div>
+                    </div>
+                `).join('')}
+
+                ${renderHelpSection('トーナメント管理', [
+                    { q: "トーナメントの優先順位は？", a: "自動マッチングを実行する際、オープン戦よりもトーナメントの未消化試合が優先的に空きグラウンドへ割り当てられます。" },
+                    { q: "自動抽選と選択順の違いは？", a: "自動抽選は参加チームをランダムに配置します。選択順は、企画時にチームをクリックした順番でシード位置が決まります。" },
+                    { q: "勝ち上がりの反映は？", a: "対象の試合結果（スコア）が保存されると、自動的に次のラウンドへチーム名が反映されます。" }
+                ])}
+            `;
+        }
+
+        function renderBracketLevels(root, tournamentId) {
+            const levels = [];
+            function traverse(node) {
+                if (!node) return;
+                if (!levels[node.level]) levels[node.level] = [];
+                levels[node.level].push(node);
+                traverse(node.left);
+                traverse(node.right);
+            }
+            traverse(root);
+
+            const maxLevel = levels.length - 1;
+
+            return levels.map((nodes, levelIdx) => {
+                const isFirstRound = levelIdx === maxLevel;
+                return `
+                    <div class="bracket-level ${isFirstRound ? 'first-round' : ''}">
+                        <div class="bracket-round-label">
+                            ${getRoundName(levelIdx, maxLevel)}
+                        </div>
+                        <div class="bracket-nodes-container">
+                            ${nodes.map(node => {
+                                const winnerId = getWinner(node, tournamentId);
+                                const team = winnerId ? state.teams.find(t => t.id === winnerId) : null;
+                                const isFinal = node.level === 0;
+                                
+                                return `
+                                    <div class="bracket-match-wrapper ${isFinal ? 'final' : ''}">
+                                        <div class="bracket-node ${winnerId ? 'winner' : 'undecided'}">
+                                            ${team ? team.name : '未定'}
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).reverse().join('');
+        }
+
+        function renderTeamManagement() {
+            mainContentEl.innerHTML = `
+                <div class="view-header">
+                    <div class="view-title">
+                        <h2>${state.isAdmin ? 'チーム名簿管理' : 'チーム一覧'}</h2>
+                        <p>${state.isAdmin ? '連盟に所属するチームの登録・編集を行います。' : '連盟に所属しているチームの一覧です。'}</p>
+                    </div>
+                </div>
+
+                ${state.isAdmin ? `
+                    <div class="card" style="margin-bottom: 2rem">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 style="margin: 0">新規チーム登録</h3>
+                            <button class="btn btn-secondary" data-action="show-import" style="font-size: 12px">
+                                ${ICONS.save} エクセルからインポート
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <input type="text" id="new-team-name" placeholder="チーム名" style="padding: 0.75rem; border-radius: 0.5rem; border: 1px solid var(--bg-slate-200)">
+                            <input type="text" id="new-team-rep" placeholder="代表者" style="padding: 0.75rem; border-radius: 0.5rem; border: 1px solid var(--bg-slate-200)">
+                            <button class="btn btn-primary" data-action="add-team">登録</button>
+                        </div>
+                    </div>
+                ` : ''}
+
+                <div class="card" style="padding: 0; overflow: hidden">
+                    <table class="match-table">
+                        <thead>
+                            <tr>
+                                <th style="text-align: left; padding-left: 2rem">チーム名</th>
+                                ${state.isAdmin ? '<th>代表者</th>' : ''}
+                                <th>ステータス</th>
+                                ${state.isAdmin ? '<th>操作</th>' : ''}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${state.teams.map(team => `
+                                <tr>
+                                    <td style="text-align: left; padding-left: 2rem; font-weight: 800">${team.name}</td>
+                                    ${state.isAdmin ? `<td>${team.representative}</td>` : ''}
+                                    <td><span style="color: var(--emerald-600); font-size: 10px; font-weight: 900">ACTIVE</span></td>
+                                    ${state.isAdmin ? `
+                                        <td>
+                                            <button class="btn btn-ghost-danger" data-action="delete-team" data-id="${team.id}">${ICONS.trash}</button>
+                                        </td>
+                                    ` : ''}
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+
+                ${renderHelpSection('チーム一覧', [
+                    { q: "チームの追加方法は？", a: "事務局が手動で登録するか、エクセルファイルから一括インポートできます。インポートは「チーム名」「代表者」の順の列が必要です。" },
+                    { q: "ACTIVEとは何ですか？", a: "現在連盟に所属し、毎週のマッチング対象になり得る状態であることを示しています。" },
+                    { q: "代表者情報の閲覧は？", a: "個人情報保護のため、代表者氏名や連絡先は事務局権限を持つユーザーのみが閲覧可能です。" }
+                ])}
+            `;
+        }
+
+        function renderHelpSection(title, items) {
+            return `
+                <div class="card" style="margin-top: 3rem; background: var(--bg-slate-50); border-style: dashed; border-color: var(--bg-slate-200)">
+                    <h3 style="font-size: 1rem; font-weight: 900; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem">
+                        ${ICONS.sparkles} ${title} のヘルプ & FAQ
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        ${items.map(item => `
+                            <div>
+                                <p style="font-weight: 800; font-size: 14px; margin-bottom: 0.5rem; color: var(--bg-slate-900)">Q: ${item.q}</p>
+                                <p style="font-size: 13px; color: var(--bg-slate-600); line-height: 1.6">A: ${item.a}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Start the app
+        init();
+    </script>
+</body>
+</html>
